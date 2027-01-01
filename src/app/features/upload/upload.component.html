@@ -1,1 +1,44 @@
-<p>upload works!</p>
+
+<div class="upload-container">
+
+  <h2>Upload File</h2>
+
+  <input
+    type="file"
+    (change)="onFileSelected($event)"
+  />
+
+  <div *ngIf="selectedFile">
+
+    <p>
+      File: {{ selectedFile.name }}
+    </p>
+
+    <p>
+      Size: {{ selectedFile.size / 1024 / 1024 | number:'1.2-2' }} MB
+    </p>
+
+    <button
+      (click)="upload()"
+      [disabled]="uploading">
+
+      {{ uploading ? 'Uploading...' : 'Upload' }}
+
+    </button>
+
+  </div>
+
+  <div *ngIf="uploading">
+
+    <progress
+      [value]="progress"
+      max="100">
+    </progress>
+
+    <p>{{ progress }}%</p>
+
+  </div>
+
+  <p>{{ message }}</p>
+
+</div>
