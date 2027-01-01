@@ -21,18 +21,15 @@ export class AuthService {
   ) {}
 
   // Login using Microsoft Entra ID
-  async login(): Promise<void> {
-
-    const result = await firstValueFrom(
-      this.msalService.loginPopup(loginRequest)
+login(): Promise<void> {
+  return firstValueFrom(
+    this.msalService.loginPopup(loginRequest)
+  ).then(result => {
+    this.msalService.instance.setActiveAccount(
+      result.account
     );
-
-    if (result.account) {
-      this.msalService.instance.setActiveAccount(
-        result.account
-      );
-    }
-  }
+  });
+}
 
   // Get logged-in account
   getAccount(): AccountInfo | null {

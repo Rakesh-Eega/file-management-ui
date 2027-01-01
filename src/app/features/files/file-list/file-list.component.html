@@ -1,0 +1,221 @@
+
+<div class="file-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>My Files</h1>
+      <p>Manage your documents securely in Azure Storage.</p>
+    </div>
+
+    <label class="upload-button">
+      <span>＋ Upload Files</span>
+      <input
+        type="file"
+        multiple
+        hidden
+        (change)="onFilesSelected($event)"
+      />
+    </label>
+  </div>
+
+  <!-- Error message -->
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Upload progress -->
+<!-- Upload progress -->
+<section class="upload-section" *ngIf="uploadItems.length > 0">
+
+  <h2>Upload Activity</h2>
+
+  <div class="upload-list">
+
+    <div
+      class="upload-item"
+      *ngFor="let item of uploadItems">
+
+      <div class="upload-header">
+        <strong>{{ item.file.name }}</strong>
+
+        <span>{{ item.status }}</span>
+      </div>
+
+      <div class="progress-container">
+        <div
+          class="progress-bar"
+          [style.width.%]="item.progress">
+        </div>
+      </div>
+
+      <div class="upload-footer">
+        <span>{{ item.progress }}%</span>
+
+        <button
+          *ngIf="item.status === 'Uploading'"
+          type="button"
+          (click)="cancelUpload(item)">
+          Cancel
+        </button>
+      </div>
+
+      <p *ngIf="item.error" class="error">
+        {{ item.error }}
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+  <!-- Search and filters -->
+  <section class="filter-section">
+
+    <input
+      type="text"
+      placeholder="Search files..."
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="search()"
+    />
+
+    <select [(ngModel)]="selectedContentType">
+      <option value="">All file types</option>
+      <option value="application/pdf">PDF</option>
+      <option value="image/jpeg">JPEG</option>
+      <option value="image/png">PNG</option>
+      <option value="text/plain">Text</option>
+      <option value="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        Excel
+      </option>
+      <option value="application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        Word
+      </option>
+    </select>
+
+    <button (click)="search()">Search</button>
+
+    <button class="secondary" (click)="clearFilters()">
+      Clear
+    </button>
+
+  </section>
+
+  <!-- File table -->
+  <section class="file-section">
+
+    <div class="table-header">
+      <h2>Documents</h2>
+      <span>{{ totalCount }} files</span>
+    </div>
+
+    <div class="empty-state" *ngIf="loading">
+      Loading files...
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="!loading && files.length === 0">
+      No files found. Upload your first document.
+    </div>
+
+    <div
+      class="table-wrapper"
+      *ngIf="!loading && files.length > 0">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let file of files; trackBy: trackByFileId">
+
+            <td>
+              <div class="file-name">
+                <span class="file-icon">📄</span>
+                {{ file.fileName }}
+              </div>
+            </td>
+
+            <td>{{ file.contentType }}</td>
+
+            <td>{{ formatFileSize(file.fileSize) }}</td>
+
+            <td>
+              <span class="status">
+                {{ file.status }}
+              </span>
+            </td>
+
+            <td>
+              {{ file.createdAt | date:'mediumDate' }}
+            </td>
+
+            <td>
+              <div class="actions">
+
+                <button
+                  title="Download"
+                  (click)="downloadFile(file)">
+                  Download
+                </button>
+
+                <button
+                  title="Rename"
+                  (click)="renameFile(file)">
+                  Rename
+                </button>
+
+                <button
+                  class="danger"
+                  title="Delete"
+                  (click)="deleteFile(file)">
+                  Delete
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div
+      class="pagination"
+      *ngIf="!loading && files.length > 0">
+
+      <button
+        [disabled]="pageNumber <= 1"
+        (click)="previousPage()">
+        Previous
+      </button>
+
+      <span>
+        Page {{ pageNumber }} of {{ totalPages }}
+      </span>
+
+      <button
+        [disabled]="pageNumber >= totalPages"
+        (click)="nextPage()">
+        Next
+      </button>
+
+    </div>
+
+  </section>
+
+</div>
